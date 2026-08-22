@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Panel</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 30px;
+        }
+
+        .admin-box {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            padding: 20px;
+            margin-top: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background: blue;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .logout {
+            background: red;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #ddd;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="admin-box">
+
+    <h1>Admin Panel</h1>
+
+    <div class="card">
+
+        <h2>Students</h2>
+
+        <button onclick="loadStudents()">
+            View Students
+        </button>
+
+        <div id="students"></div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Questions</h2>
+
+        <button onclick="loadQuestions()">
+            View Questions
+        </button>
+
+        <h3>Add Question</h3>
+
+<input type="text" id="question"
+       placeholder="Enter question">
+
+<input type="text" id="optionA"
+       placeholder="Option A">
+
+<input type="text" id="optionB"
+       placeholder="Option B">
+
+<input type="text" id="optionC"
+       placeholder="Option C">
+
+<input type="text" id="optionD"
+       placeholder="Option D">
+
+<input type="text" id="correctAnswer"
+       placeholder="Correct Answer (a/b/c/d)">
+
+<button type="button" onclick="addQuestion()">
+    Add Question
+</button>
+
+        <div id="questions"></div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Results</h2>
+
+        <button onclick="loadResults()">
+            View Results
+        </button>
+
+        <div id="results"></div>
+
+    </div>
+
+
+    <button class="logout"
+            onclick="logout()">
+
+        Logout
+
+    </button>
+
+</div>
+
+
+<script>
+
+    const adminLoggedIn =
+        localStorage.getItem("adminLoggedIn");
+
+    if (adminLoggedIn !== "true") {
+
+        alert("Please login as admin");
+
+        window.location.href =
+            "admin-login.html";
+
+    }
+
+</script>
+
+<script src="js/admin.js"></script>
+
+</body>
+
+</html>

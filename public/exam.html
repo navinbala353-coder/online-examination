@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Online Exam</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 30px;
+        }
+
+        .exam-box {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        #timer {
+            text-align: center;
+            font-size: 25px;
+            font-weight: bold;
+            color: red;
+            margin-bottom: 25px;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 5px;
+        }
+
+        button:disabled {
+            background: gray;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #questionNumber {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        #navigation {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="exam-box">
+
+    <h1>Online Exam</h1>
+
+    <div id="timer">
+        Time Left: 10:00
+    </div>
+
+
+    <div id="questionNumber">
+        Loading...
+    </div>
+
+
+    <form id="examForm">
+
+        <div id="questionsContainer">
+            Loading questions...
+        </div>
+
+
+        <div id="navigation">
+
+            <button
+                type="button"
+                id="previousBtn"
+                onclick="previousQuestion()">
+
+                Previous
+
+            </button>
+
+
+            <button
+                type="button"
+                id="nextBtn"
+                onclick="nextQuestion()">
+
+                Next
+
+            </button>
+
+
+            <button
+                type="submit"
+                id="submitBtn"
+                style="display:none;">
+
+                Submit Exam
+
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <div id="result"></div>
+
+</div>
+
+
+<script>
+
+    const studentId =
+        localStorage.getItem("studentId");
+
+
+    if (!studentId) {
+
+        alert("Please login first!");
+
+        window.location.href =
+            "login.html";
+
+    }
+
+
+    let questions = [];
+
+    let currentQuestion = 0;
+
+    let timeLeft = 10 * 60;
+
+    let examSubmitted = false;
+
+
+    fetch("/questions")
+
+        .then(response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to load questions"
+                );
+
+            }
+
+            return response.json();
+
+        })
+
+        .then(data => {
+
+            console.log("Questions:", data);
+
+            questions = data;
+
+            showQuestion();
+
+        })
+
+        .catch(error => {
+
+            console.log(error);
+
+            document.getElementById(
+                "questionsContainer"
+            ).innerText =
+                "Unable to load questions.";
+
+        });
+
+
+    function showQuestion() {
+
+        if (questions.length === 0) {
+
+            return;
+
+        }
+
+
+        const q =
+            questions[currentQuestion];
+
+
+        document.getElementById(
+            "questionNumber"
+        ).innerText =
+            "Question " +
+            (currentQuestion + 1) +
+            " of " +
+            questions.length;
+
+
+        const container =
+            document.getElementById(
+                "questionsContainer"
+            );
+
+
+        container.innerHTML = `
+
+            <div class="question">
+
+                <p>
+                    <b>
+                        ${currentQuestion + 1}.
+                        ${q.question}
+                    </b>
+                </p>
+
+                <label>
+
+                    <input
+                        type="radio"
+                        name="currentQuestion"
+                        value="a"
+                    >
+
+                    ${q.option_a}
+
+                </label>
+
+                <br><br>
+
+                <label>
+
+                    <input
+                        type="radio"
+                        name="currentQuestion"
+                        value="b"
+                    >
+
+                    ${q.option_b}
+
+                </label>
+
+                <br><br>
+
+                <label>
+
+                    <input
+                        type="radio"
+                        name="currentQuestion"
+                        value="c"
+                    >
+
+                    ${q.option_c}
+
+                </label>
+
+                <br><br>
+
+                <label>
+
+                    <input
+                        type="radio"
+                        name="currentQuestion"
+                        value="d"
+                    >
+
+                    ${q.option_d}
+
+                </label>
+
+            </div>
+
+        `;
+
+
+        const savedAnswer =
+            localStorage.getItem(
+                "answer_" + q.id
+            );
+
+
+        if (savedAnswer) {
+
+            const radio =
+                document.querySelector(
+                    `input[value="${savedAnswer}"]`
+                );
+
+            if (radio) {
+
+                radio.checked = true;
+
+            }
+
+        }
+
+
+        document
+            .querySelectorAll(
+                'input[name="currentQuestion"]'
+            )
+            .forEach(input => {
+
+                input.addEventListener(
+                    "change",
+                    function() {
+
+                        localStorage.setItem(
+                            "answer_" + q.id,
+                            this.value
+                        );
+
+                    }
+                );
+
+            });
+
+
+        document.getElementById(
+            "previousBtn"
+        ).disabled =
+            currentQuestion === 0;
+
+
+        if (
+            currentQuestion ===
+            questions.length - 1
+        ) {
+
+            document.getElementById(
+                "nextBtn"
+            ).style.display =
+                "none";
+
+
+            document.getElementById(
+                "submitBtn"
+            ).style.display =
+                "inline-block";
+
+        } else {
+
+            document.getElementById(
+                "nextBtn"
+            ).style.display =
+                "inline-block";
+
+
+            document.getElementById(
+                "submitBtn"
+            ).style.display =
+                "none";
+
+        }
+
+    }
+
+
+    function nextQuestion() {
+
+        if (
+            currentQuestion <
+            questions.length - 1
+        ) {
+
+            currentQuestion++;
+
+            showQuestion();
+
+        }
+
+    }
+
+
+    function previousQuestion() {
+
+        if (currentQuestion > 0) {
+
+            currentQuestion--;
+
+            showQuestion();
+
+        }
+
+    }
+
+
+    const timer =
+        setInterval(() => {
+
+            let minutes =
+                Math.floor(
+                    timeLeft / 60
+                );
+
+            let seconds =
+                timeLeft % 60;
+
+
+            seconds =
+                seconds < 10
+                    ? "0" + seconds
+                    : seconds;
+
+
+            document.getElementById(
+                "timer"
+            ).innerText =
+                "Time Left: " +
+                minutes +
+                ":" +
+                seconds;
+
+
+            timeLeft--;
+
+
+            if (timeLeft < 0) {
+
+                clearInterval(timer);
+
+                alert(
+                    "Time is over!"
+                );
+
+                submitExam();
+
+            }
+
+        }, 1000);
+
+
+    document.getElementById(
+        "examForm"
+    ).addEventListener(
+        "submit",
+        function(event) {
+
+            event.preventDefault();
+
+            submitExam();
+
+        }
+    );
+
+
+    function submitExam() {
+
+    if (examSubmitted) {
+        return;
+    }
+
+    const confirmSubmit =
+        confirm("Are you sure you want to submit the exam?");
+
+    if (!confirmSubmit) {
+        return;
+    }
+
+    examSubmitted = true;
+
+    clearInterval(timer);
+
+    let score = 0;
+
+    questions.forEach(q => {
+
+        const answer =
+            localStorage.getItem("answer_" + q.id);
+
+        if (
+            answer &&
+            answer === q.correct_answer
+        ) {
+            score++;
+        }
+
+    });
+
+    document.getElementById("result").innerText =
+        "Your Score: " +
+        score +
+        " / " +
+        questions.length;
+
+    document.querySelectorAll("input")
+        .forEach(input => {
+            input.disabled = true;
+        });
+
+    document.getElementById("submitBtn").disabled = true;
+
+    document.getElementById("nextBtn").disabled = true;
+
+    document.getElementById("previousBtn").disabled = true;
+
+    saveResult(score);
+}
+
+    function saveResult(score) {
+
+        const studentId =
+            localStorage.getItem(
+                "studentId"
+            );
+
+
+        if (!studentId) {
+
+            alert(
+                "Please login first!"
+            );
+
+            window.location.href =
+                "login.html";
+
+            return;
+
+        }
+
+
+        const resultData = {
+
+            student_id:
+                Number(studentId),
+
+            exam_id: 1,
+
+            score: score,
+
+            total_questions:
+                questions.length
+
+        };
+
+
+        console.log(
+            "Result data:",
+            resultData
+        );
+
+
+        fetch("/result", {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type":
+                    "application/json"
+
+            },
+
+            body:
+                JSON.stringify(
+                    resultData
+                )
+
+        })
+
+        .then(response =>
+            response.json()
+        )
+
+        .then(data => {
+
+            console.log(
+                "Server:",
+                data.message
+            );
+
+
+            questions.forEach(q => {
+
+                localStorage.removeItem(
+                    "answer_" + q.id
+                );
+
+            });
+
+
+            window.location.href =
+                "result.html";
+
+        })
+
+        .catch(error => {
+
+            console.log(
+                "Result error:",
+                error
+            );
+
+        });
+
+    }
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .register-box {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin: 0 0 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #444;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 5px rgba(37, 99, 235, 0.25);
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .register-btn:hover {
+            background: #1d4ed8;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        .login-text {
+            text-align: center;
+            margin-top: 25px;
+            color: #555;
+        }
+
+        .login-link {
+            color: #2563eb;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .home-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background: #555;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .home-btn:hover {
+            background: #333;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="register-box">
+
+    <h1>Student Registration</h1>
+
+    <p class="subtitle">
+        Create your account to attend exams
+    </p>
+
+
+    <form id="registerForm">
+
+        <label>
+            Name
+        </label>
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Enter your name"
+            required
+        >
+
+
+        <label>
+            Email
+        </label>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            required
+        >
+
+
+        <label>
+            Password
+        </label>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Create a password"
+            required
+        >
+
+
+        <button
+            type="submit"
+            class="register-btn">
+
+            Register
+
+        </button>
+
+    </form>
+
+
+    <p id="message"></p>
+
+
+    <p class="login-text">
+
+        Already have an account?
+
+        <span
+            class="login-link"
+            onclick="goLogin()">
+
+            Login
+
+        </span>
+
+    </p>
+
+
+    <button
+        type="button"
+        class="home-btn"
+        onclick="goHome()">
+
+        Back to Home
+
+    </button>
+
+</div>
+
+
+<script src="js/register.js"></script>
+
+
+<script>
+
+    function goLogin() {
+
+        window.location.href =
+            "login.html";
+
+    }
+
+
+    function goHome() {
+
+        window.location.href =
+            "index.html";
+
+    }
+
+</script>
+
+
+</body>
+
+</html>

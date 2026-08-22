@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Exam Result</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 40px;
+        }
+
+        .result-box {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+            text-align: center;
+        }
+
+        h1 {
+            color: blue;
+        }
+
+        .score {
+            font-size: 35px;
+            font-weight: bold;
+            margin: 20px;
+        }
+
+        .percentage {
+            font-size: 22px;
+            margin: 15px;
+        }
+
+        .pass {
+            color: green;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: red;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .date {
+            margin: 15px;
+            color: #555;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            background: blue;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .logout {
+            background: red;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="result-box">
+
+    <h1>Exam Result</h1>
+
+
+    <h2 id="studentName">
+        Loading...
+    </h2>
+
+
+    <p id="examName"></p>
+
+
+    <div class="score" id="score">
+        Loading...
+    </div>
+
+
+    <div class="percentage" id="percentage">
+    </div>
+
+
+    <div id="status">
+    </div>
+
+
+    <div class="date" id="examDate">
+    </div>
+
+
+    <br>
+
+
+    <button onclick="goDashboard()">
+        Dashboard
+    </button>
+
+
+    <button onclick="retryExam()">
+        Retry Exam
+    </button>
+
+
+    <br>
+
+
+    <button class="logout"
+        onclick="logout()">
+
+        Logout
+
+    </button>
+
+</div>
+
+
+<script>
+
+    const studentId =
+        localStorage.getItem("studentId");
+
+
+    if (!studentId) {
+
+        alert("Please login first!");
+
+        window.location.href =
+            "login.html";
+
+    }
+
+
+    fetch("/my-result/" + studentId)
+
+        .then(response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Result not found"
+                );
+
+            }
+
+            return response.json();
+
+        })
+
+        .then(data => {
+
+            console.log(
+                "Result:",
+                data
+            );
+
+
+            document.getElementById(
+                "studentName"
+            ).innerText =
+                "Student: " +
+                data.name;
+
+
+            document.getElementById(
+                "examName"
+            ).innerText =
+                "Exam: " +
+                data.title;
+
+
+            document.getElementById(
+                "score"
+            ).innerText =
+                data.score +
+                " / " +
+                data.total_questions;
+
+
+            const percentage =
+                (
+                    data.score /
+                    data.total_questions
+                ) * 100;
+
+
+            document.getElementById(
+                "percentage"
+            ).innerText =
+                "Percentage: " +
+                percentage.toFixed(0) +
+                "%";
+
+
+            const status =
+                document.getElementById(
+                    "status"
+                );
+
+
+            if (percentage >= 40) {
+
+                status.innerText =
+                    "PASS ✅";
+
+                status.className =
+                    "pass";
+
+            } else {
+
+                status.innerText =
+                    "FAIL ❌";
+
+                status.className =
+                    "fail";
+
+            }
+
+
+            if (data.exam_date) {
+
+                document.getElementById(
+                    "examDate"
+                ).innerText =
+                    "Exam Date: " +
+                    data.exam_date;
+
+            }
+
+        })
+
+        .catch(error => {
+
+            console.log(error);
+
+            document.getElementById(
+                "studentName"
+            ).innerText =
+                "Result not available";
+
+        });
+
+
+    function goDashboard() {
+
+        window.location.href =
+            "dashboard.html";
+
+    }
+
+
+    function retryExam() {
+
+        const confirmRetry =
+            confirm(
+                "Do you want to take the exam again?"
+            );
+
+
+        if (confirmRetry) {
+
+            window.location.href =
+                "exam.html";
+
+        }
+
+    }
+
+
+    function logout() {
+
+        localStorage.removeItem(
+            "studentId"
+        );
+
+        localStorage.removeItem(
+            "studentName"
+        );
+
+        localStorage.removeItem(
+            "studentEmail"
+        );
+
+        window.location.href =
+            "login.html";
+
+    }
+
+</script>
+
+
+</body>
+
+</html>
